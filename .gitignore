@@ -1,0 +1,51 @@
+.DS_Store
+.env
+*.env
+!config.example.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.venv*/
+venv/
+
+# Runtime logs and process files
+*.log
+*.pid
+.subtitle-web.pid
+
+# Generated workspaces and media outputs
+outputs/
+web-workspace/
+downloads/
+uploads/
+tmp/
+temp/
+
+# Large media artifacts
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+
+# Local databases and caches
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+
+# Node test/runtime artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

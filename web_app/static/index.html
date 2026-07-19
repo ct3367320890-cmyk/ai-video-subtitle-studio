@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subtitle Pipeline</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Local Subtitle Pipeline</p>
+          <h1>视频转中文字幕</h1>
+        </div>
+        <div class="status-chip" id="serverStatus">本地运行</div>
+      </section>
+
+      <section class="workspace">
+        <form class="panel form-panel" id="jobForm">
+          <div class="section-title">
+            <span>1</span>
+            <h2>输入文件</h2>
+          </div>
+
+          <label class="file-drop">
+            <input name="media" type="file" accept="video/*,audio/*" multiple required />
+            <strong>选择视频或音频</strong>
+            <small>无字幕视频会自动识别音频生成原文字幕</small>
+          </label>
+
+          <label class="field">
+            <span>已有原文字幕，可选</span>
+            <input name="subtitle" type="file" accept=".srt,.vtt,.txt" />
+          </label>
+
+          <div class="section-title">
+            <span>2</span>
+            <h2>DeepSeek 配置</h2>
+          </div>
+
+          <label class="field">
+            <span>API Key</span>
+            <input name="api_key" type="password" placeholder="sk-..." required autocomplete="off" />
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Base URL</span>
+              <input name="base_url" value="https://api.deepseek.com" />
+            </label>
+            <label class="field">
+              <span>模型</span>
+              <select name="model">
+                <option value="deepseek-v4-flash" selected>deepseek-v4-flash</option>
+                <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+                <option value="deepseek-chat">deepseek-chat</option>
+                <option value="deepseek-reasoner">deepseek-reasoner</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>目标语言</span>
+              <input name="target_language" value="zh-CN" />
+            </label>
+            <label class="field">
+              <span>Whisper 模型</span>
+              <select name="whisper_model">
+                <option value="small">small</option>
+                <option value="medium" selected>medium</option>
+                <option value="large-v3">large-v3</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>源语言，可选</span>
+            <input name="source_language" placeholder="例如 en、ja；留空自动识别" />
+          </label>
+
+          <div class="options">
+            <label><input type="checkbox" name="mux" /> 封装软字幕 MKV</label>
+            <label><input type="checkbox" name="burn" /> 烧录硬字幕 MP4</label>
+          </div>
+
+          <label class="field">
+            <span>硬字幕位置</span>
+            <select name="subtitle_position">
+              <option value="bottom" selected>底部</option>
+              <option value="lowest">最低下</option>
+              <option value="top">上方</option>
+              <option value="middle">中间</option>
+              <option value="three_quarter">四分之三</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>字幕大小</span>
+            <select name="subtitle_font_size">
+              <option value="60" selected>60</option>
+              <option value="70">70</option>
+              <option value="80">80</option>
+            </select>
+          </label>
+
+          <label class="checkbox-inline">
+            <input type="checkbox" name="subtitle_background" />
+            字幕半透明底色
+          </label>
+
+          <label class="field">
+            <span>底色透明度</span>
+            <select name="subtitle_background_opacity">
+              <option value="50" selected>50%</option>
+              <option value="60">60%</option>
+              <option value="70">70%</option>
+              <option value="80">80%</option>
+            </select>
+          </label>
+
+          <div class="dubbing-box">
+            <label class="dubbing-toggle">
+              <input type="checkbox" name="dub" id="dubToggle" />
+              <span>生成 AI 中文配音</span>
+            </label>
+            <div class="dubbing-fields" id="dubFields" hidden>
+              <div class="field-grid">
+                <label class="field">
+                  <span>配音引擎</span>
+                  <select name="dub_provider">
+                    <option value="edge" selected>Edge TTS</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>声音</span>
+                  <select name="dub_voice">
+                    <option value="zh-CN-XiaoxiaoNeural">普通女声</option>
+                    <option value="zh-CN-YunxiNeural">普通男声</option>
+                    <option value="zh-CN-YunjianNeural">新闻男声</option>
+                    <option value="zh-CN-XiaoyiNeural">温柔女声</option>
+                    <option value="zh-CN-YunxiaNeural">可爱活泼男声</option>
+                    <option value="zh-CN-YunyangNeural" selected>专业新闻男声</option>
+                  </select>
+                </label>
+              </div>
+
+              <input type="hidden" name="dub_mode" value="replace" />
+              <input type="hidden" name="original_volume" value="0" />
+              <input type="hidden" name="background_volume" value="0" />
+
+              <div class="field-grid">
+                <label class="field">
+                  <span>AI 配音音量</span>
+                  <input name="dub_volume" type="number" min="0" max="4" step="0.1" value="1.6" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary" type="submit">开始处理</button>
+          <p class="form-message" id="formMessage"></p>
+        </form>
+
+        <section class="panel jobs-panel">
+          <div class="section-title">
+            <span>3</span>
+            <h2>任务状态</h2>
+          </div>
+          <div class="jobs" id="jobs"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/api-key-storage.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
